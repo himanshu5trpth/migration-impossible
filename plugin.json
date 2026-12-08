@@ -1,0 +1,18 @@
+{
+  "name": "migration-impossible",
+  "displayName": "Migration Impossible",
+  "version": "0.1.0",
+  "description": "Block production targets fail-closed, scan ordered SQL migrations for table locks and destructive drops, rehearse on disposable synthetic rows, and classify rollback irreversibility.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "homepage": "https://github.com/himanshu5trpth/migration-impossible",
+  "repository": "https://github.com/himanshu5trpth/migration-impossible",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Run /migratecheck on our pending SQL migrations and flag table locks",
+    "Rehearse 002_safe_expand_contract.sql against seed_synthetic.sql and invariants.json",
+    "Generate an offline HTML DDL Rehearsal Dossier with rollback classification"
+  ]
+}

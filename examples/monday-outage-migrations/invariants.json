@@ -1,0 +1,27 @@
+{
+  "min_rows": {
+    "users": 4,
+    "orders": 5
+  },
+  "required_columns": {
+    "users": ["id", "email", "legacy_tier"],
+    "orders": ["id", "user_id", "amount_cents", "status"]
+  },
+  "non_null": [
+    {"table": "orders", "column": "status"}
+  ],
+  "unique": [
+    {"table": "users", "columns": ["email"]}
+  ],
+  "foreign_keys": [
+    {"table": "orders", "column": "user_id", "ref_table": "users", "ref_column": "id"}
+  ],
+  "checks": [
+    {
+      "name": "positive_order_amounts",
+      "table": "orders",
+      "sql": "SELECT COUNT(*) FROM orders WHERE amount_cents <= 0",
+      "expect": 0
+    }
+  ]
+}

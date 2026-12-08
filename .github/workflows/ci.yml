@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests (zero-dependency core)
+        run: python -m unittest discover -s tests -v
+      - name: Smoke test CLI and bundled fixtures
+        run: |
+          python migration-impossible/scripts/migratecheck.py --version
+          python migration-impossible/scripts/migratecheck.py doctor
+          python migration-impossible/scripts/migratecheck.py demo --format json > /tmp/demo.json
+          python migration-impossible/scripts/migratecheck.py scan \
+            --migrations examples/monday-outage-migrations/001_baseline.sql examples/monday-outage-migrations/002_safe_expand_contract.sql \
+            --seed examples/monday-outage-migrations/seed_synthetic.sql \
+            --invariants examples/monday-outage-migrations/invariants.json \
+            --fail-on-risk

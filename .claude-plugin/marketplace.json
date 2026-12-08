@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "migration-impossible-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "metadata": {
+    "description": "Install Migration Impossible (/migratecheck) directly from GitHub.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "migration-impossible",
+      "source": "./",
+      "description": "Fail-closed SQL migration lock scanner, disposable sandbox rehearsal runner, and rollback irreversibility checker."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "migration-impossible"
+version = "0.1.0"
+description = "Fail-closed SQL migration risk scanner, disposable sandbox rehearsal runner, and rollback irreversibility analyzer."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = ["postgresql", "sql-migrations", "ddl-safety", "expand-and-contract", "sqlite", "ai-agent-skill"]
+
+[project.urls]
+Homepage = "https://github.com/himanshu5trpth/migration-impossible"
+Repository = "https://github.com/himanshu5trpth/migration-impossible"
+
+[project.scripts]
+migratecheck = "migratecheck:main"
+
+[tool.setuptools]
+package-dir = { "" = "migration-impossible/scripts" }
+py-modules = ["migratecheck"]
+packages = ["engine"]

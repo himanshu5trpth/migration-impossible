@@ -1,0 +1,7 @@
+{
+  "engine": "sqlite",
+  "fail_on_risk": true,
+  "format": "terminal",
+  "verbose": false,
+  "disposable_docker": false
+}

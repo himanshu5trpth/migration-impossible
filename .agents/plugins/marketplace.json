@@ -1,0 +1,13 @@
+{
+  "name": "migration-impossible-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "migration-impossible",
+      "source": "./",
+      "description": "Block production targets fail-closed, scan ordered SQL migrations for table locks and destructive drops, rehearse on disposable synthetic rows, and classify rollback irreversibility."
+    }
+  ]
+}

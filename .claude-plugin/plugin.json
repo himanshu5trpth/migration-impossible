@@ -1,0 +1,19 @@
+{
+  "name": "migration-impossible",
+  "version": "0.1.0",
+  "description": "Fail-closed SQL migration lock scanner, disposable sandbox rehearsal runner, and rollback irreversibility checker.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/migration-impossible",
+  "license": "MIT",
+  "keywords": [
+    "ai-agent-skill",
+    "postgresql",
+    "sql-migrations",
+    "ddl-safety",
+    "expand-and-contract",
+    "sqlite-sandbox",
+    "migratecheck"
+  ]
+}

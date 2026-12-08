@@ -1,0 +1,56 @@
+$ migratecheck --version
+Migration Impossible (migratecheck) 0.1.0
+
+$ migratecheck doctor
+Migration Impossible (migratecheck v0.1.0) — Agent Gear Check
+  Python            : 3.11.18 (Windows)
+  SQLite Sandbox    : 3.54.1 (built-in stdlib)
+  Zero-Dep Core     : OK (stdlib SQL parser + target guard)
+  Optional squawk   : not installed
+  Optional docker   : C:\Users\himan\AppData\Local\Programs\DockerDesktop\resources\bin\docker.EXE
+  Optional psql     : not installed
+  Demo Fixture      : C:\Users\himan\PycharmProjects\Here I make my Skills\migration-impossible\migration-impossible\examples\monday-outage-migrations
+
+$ migratecheck demo
+Migration Impossible (migratecheck v0.1.0) — Trench-Coat DDL Briefing
+Target      : C:\Users\himan\PycharmProjects\Here I make my Skills\migration-impossible\migration-impossible\examples\monday-outage-migrations\001_baseline.sql, C:\Users\himan\PycharmProjects\Here I make my Skills\migration-impossible\migration-impossible\examples\monday-outage-migrations\002_risky_alter.sql (2 file(s))
+Sandbox     : sqlite -> sqlite:///:memory: [DISPOSABLE OK]
+Mission     : [FAIL] MISSION ABORTED — LOCK & DATA-LOSS TRIPWIRES (Safety Score: 0/100)
+Agent Note  : "That migration walks straight into an ACCESS EXCLUSIVE laser grid. Defuse it before merge."
+
+--- Lock & Data-Loss Laser Grid ---
+[FAIL   ] MIG-01 (SHARE) in 002_risky_alter.sql#1: Index creation without CONCURRENTLY
+          SQL : CREATE INDEX idx_orders_user_created ON orders (user_id, created_at)
+          Risk: Standard CREATE INDEX acquires a SHARE lock, blocking all INSERT, UPDATE, and DELETE writes until the index build finishes.
+          Fix : Use CREATE INDEX CONCURRENTLY (outside a transaction block) so reads and writes continue during the build.
+[FAIL   ] MIG-02 (ACCESS EXCLUSIVE) in 002_risky_alter.sql#2: ADD COLUMN NOT NULL without DEFAULT or backfill
+          SQL : ALTER TABLE orders ADD COLUMN status TEXT NOT NULL
+          Risk: Adding a NOT NULL column without a DEFAULT fails immediately on non-empty tables and acquires ACCESS EXCLUSIVE lock.
+          Fix : Add the column as nullable first, backfill in small batches, then add a CHECK (col IS NOT NULL) NOT VALID constraint and VALIDATE CONSTRAINT.
+[FAIL   ] MIG-05 (ACCESS EXCLUSIVE) in 002_risky_alter.sql#3: Destructive ALTER TABLE DROP COLUMN
+          SQL : ALTER TABLE users DROP COLUMN legacy_tier
+          Risk: Dropping a column permanently discards existing cell values and breaks older application instances still reading that column.
+          Fix : Stop reading/writing the column first, soak for one release with a backup/archive, and only drop in the final contract migration.
+
+--- Disposable Sandbox Rehearsal ---
+[FAIL   ] Engine=sqlite | DryRun=False | Executed=2 file(s) | 18.5 ms
+          Breaker : 002_risky_alter.sql -> Cannot add a NOT NULL column with default value NULL
+[FAIL   ] Invariant required_column:orders.status: expected present, got DROPPED/MISSING
+          Details : Column 'status' missing after migration (possible data loss).
+[FAIL   ] Invariant non_null:orders.status: expected 0 NULLs, got missing column
+          Details : Target column orders.status does not exist.
+
+--- Rollback & Irreversibility Assessment ---
+[FAIL   ] Overall Classification: IRREVERSIBLE_DATA_LOSS
+          002_risky_alter.sql: IRREVERSIBLE_DATA_LOSS (inline -- DOWN block present)
+          Reason : DROP COLUMN permanently discards cell/table data. A down-migration (inline -- DOWN block present) may recreate an empty schema shell, but it CANNOT restore lost row values.
+
+--- Field Caveats ---
+  * Synthetic rehearsal on small local datasets validates SQL syntax, constraints, and row invariants only; it CANNOT prove production lock duration, concurrent traffic blocking, or zero-downtime safety under production volume.
+  * Optional 'squawk' CLI not found on PATH; native zero-dependency DDL scanner ran.
+
+$ migratecheck scan --migrations 001_baseline.sql 002_safe_expand_contract.sql --seed seed_synthetic.sql --invariants invariants.json --format html --output dossier.html
+Wrote dossier to C:\Users\himan\AppData\Local\Temp\migratecheck-demo-_sjtyxi3\dossier.html
+
+$ migratecheck scan --migrations 001_baseline.sql 002_safe_expand_contract.sql --seed seed_synthetic.sql --invariants invariants.json --quiet
+migratecheck: 002_safe_expand_contract.sql | PASS | Safety 100/100 | 0 FAIL hazards, 0 WARN | Rehearsal=PASS | Rollback=SAFE_REVERSIBLE
